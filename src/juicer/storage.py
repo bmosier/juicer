@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any, Protocol
 
 from juicer.models import (
@@ -136,7 +136,7 @@ class InMemoryEventStore:
         issue_key: str,
         delivered_at: str | None = None,
     ) -> None:
-        ts = delivered_at or datetime.now(timezone.utc).isoformat()
+        ts = delivered_at or datetime.now(UTC).isoformat()
         for event_id in event_ids:
             self._deliveries.setdefault((user_object_id, event_id), {})[issue_key] = ts
 
@@ -151,9 +151,9 @@ class InMemoryEventStore:
     ) -> list[NormalizedJiraEvent]:
         matches: list[NormalizedJiraEvent] = []
         for issue in self._jira_issues.values():
-            if employee_id and issue.employee_id == employee_id:
-                matches.append(issue)
-            elif issue.tracked_object_id == user_object_id:
+            if (employee_id and issue.employee_id == employee_id) or (
+                issue.tracked_object_id == user_object_id
+            ):
                 matches.append(issue)
         return sorted(matches, key=lambda i: i.issue_key)
 
@@ -275,7 +275,7 @@ class AzureTableEventStore:
     ) -> None:
         from azure.data.tables import UpdateMode
 
-        ts = delivered_at or datetime.now(timezone.utc).isoformat()
+        ts = delivered_at or datetime.now(UTC).isoformat()
         col = delivery_column_name(issue_key)
         for event_id in event_ids:
             self._entra_table.upsert_entity(

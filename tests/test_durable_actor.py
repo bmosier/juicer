@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import unittest
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from blueprints.jira_messenger import run_jira_messenger_orchestration
@@ -25,7 +25,7 @@ class _FakeDurableContext:
 
     def __init__(self, user_object_id: str) -> None:
         self._input = {"user_object_id": user_object_id}
-        self.current_utc_datetime = datetime(2025, 5, 1, 12, 0, 0, tzinfo=timezone.utc)
+        self.current_utc_datetime = datetime(2025, 5, 1, 12, 0, 0, tzinfo=UTC)
         self.created_timers: list[_FakeTask] = []
         self.activity_calls: list[tuple[str, dict[str, Any]]] = []
 
