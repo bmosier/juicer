@@ -98,9 +98,7 @@ if df is not None:
             router = IdentityEventRouter(settings=settings, store=store, jira=jira)
             outcome = router.deliver_pending_events(user_object_id)
 
-        delivered_summary = {
-            d.issue_key: list(d.delivered_event_ids) for d in outcome.deliveries
-        }
+        delivered_summary = {d.issue_key: list(d.delivered_event_ids) for d in outcome.deliveries}
         logging.info(
             "Actor %s delivered events: %s",
             user_object_id,

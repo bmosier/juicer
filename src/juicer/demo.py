@@ -59,7 +59,9 @@ def run_demo(out: TextIO | None = None) -> dict[str, int]:
 
     ok_valid = verify_hmac_signature(raw_bytes, valid_sig, webhook_secret)
     ok_tampered = verify_hmac_signature(tampered_bytes, valid_sig, webhook_secret)
-    stream.write(f"  Valid Jira webhook signature   -> {'ACCEPTED (202)' if ok_valid else 'REJECTED'}\n")
+    stream.write(
+        f"  Valid Jira webhook signature   -> {'ACCEPTED (202)' if ok_valid else 'REJECTED'}\n"
+    )
     stream.write(
         f"  Tampered payload same header   -> {'ACCEPTED' if ok_tampered else 'REJECTED (403)'}\n"
     )
@@ -70,7 +72,9 @@ def run_demo(out: TextIO | None = None) -> dict[str, int]:
     assert jira_issue is not None
     jira.seed_issue(jira_issue)
     router.ingest_jira_event(jira_issue)
-    stream.write(f"  Cached ticket {jira_issue.issue_key} for EmployeeId={jira_issue.employee_id}\n")
+    stream.write(
+        f"  Cached ticket {jira_issue.issue_key} for EmployeeId={jira_issue.employee_id}\n"
+    )
 
     # ------------------------------------------------------------------
     # Scenario 2: Multi-record Entra Batch + Idempotent Delivery
@@ -88,7 +92,10 @@ def run_demo(out: TextIO | None = None) -> dict[str, int]:
                     "activityDateTime": "2025-05-01T09:00:00Z",
                     "initiatedBy": {"app": {"displayName": "B2B Inviter"}},
                     "targetResources": [
-                        {"id": "99999999-0000-0000-0000-000000000099", "userPrincipalName": "guest@external.org"}
+                        {
+                            "id": "99999999-0000-0000-0000-000000000099",
+                            "userPrincipalName": "guest@external.org",
+                        }
                     ],
                 },
             },
@@ -105,8 +112,16 @@ def run_demo(out: TextIO | None = None) -> dict[str, int]:
                             "id": alice_oid,
                             "userPrincipalName": "alice.rivera@contoso.com",
                             "modifiedProperties": [
-                                {"displayName": "Department", "oldValue": "[]", "newValue": '["Platform Engineering"]'},
-                                {"displayName": "AccountEnabled", "oldValue": "[false]", "newValue": "[true]"},
+                                {
+                                    "displayName": "Department",
+                                    "oldValue": "[]",
+                                    "newValue": '["Platform Engineering"]',
+                                },
+                                {
+                                    "displayName": "AccountEnabled",
+                                    "oldValue": "[false]",
+                                    "newValue": "[true]",
+                                },
                             ],
                         }
                     ],
@@ -124,8 +139,16 @@ def run_demo(out: TextIO | None = None) -> dict[str, int]:
                             "id": alice_oid,
                             "userPrincipalName": "alice.rivera@contoso.com",
                             "modifiedProperties": [
-                                {"displayName": "DisplayName", "oldValue": "[]", "newValue": '["Alice Rivera"]'},
-                                {"displayName": "EmployeeId", "oldValue": "[]", "newValue": '["EMP-10042"]'},
+                                {
+                                    "displayName": "DisplayName",
+                                    "oldValue": "[]",
+                                    "newValue": '["Alice Rivera"]',
+                                },
+                                {
+                                    "displayName": "EmployeeId",
+                                    "oldValue": "[]",
+                                    "newValue": '["EMP-10042"]',
+                                },
                             ],
                         }
                     ],
@@ -173,7 +196,11 @@ def run_demo(out: TextIO | None = None) -> dict[str, int]:
                             "id": bob_oid,
                             "userPrincipalName": "bob.contractor@contoso.com",
                             "modifiedProperties": [
-                                {"displayName": "DisplayName", "oldValue": "[]", "newValue": '["Bob Contractor"]'}
+                                {
+                                    "displayName": "DisplayName",
+                                    "oldValue": "[]",
+                                    "newValue": '["Bob Contractor"]',
+                                }
                             ],
                         }
                     ],
@@ -206,7 +233,11 @@ def run_demo(out: TextIO | None = None) -> dict[str, int]:
                             "id": bob_oid,
                             "userPrincipalName": "bob.contractor@contoso.com",
                             "modifiedProperties": [
-                                {"displayName": "EmployeeId", "oldValue": "[]", "newValue": '["EMP-20099"]'}
+                                {
+                                    "displayName": "EmployeeId",
+                                    "oldValue": "[]",
+                                    "newValue": '["EMP-20099"]',
+                                }
                             ],
                         }
                     ],
@@ -305,7 +336,11 @@ def run_demo(out: TextIO | None = None) -> dict[str, int]:
                             "id": alice_oid,
                             "userPrincipalName": "alice.chen@contoso.com",
                             "modifiedProperties": [
-                                {"displayName": "AccountEnabled", "oldValue": "[true]", "newValue": "[false]"}
+                                {
+                                    "displayName": "AccountEnabled",
+                                    "oldValue": "[true]",
+                                    "newValue": "[false]",
+                                }
                             ],
                         }
                     ],
@@ -315,9 +350,7 @@ def run_demo(out: TextIO | None = None) -> dict[str, int]:
     }
     for ev in parse_entra_event_batch(deactivation, upn_domain_filter=settings.upn_domain_filter):
         res = router.ingest_entra_event(ev)
-        stream.write(
-            f"  Detected untracked deactivation -> spawned alert {res.alert.issue_key}\n"
-        )
+        stream.write(f"  Detected untracked deactivation -> spawned alert {res.alert.issue_key}\n")
     router.deliver_pending_events(alice_oid)
 
     # ------------------------------------------------------------------

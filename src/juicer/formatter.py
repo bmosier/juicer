@@ -12,9 +12,7 @@ def format_event_batch_comment(
     """Render a chronological batch of identity change events as a single Jira comment."""
     ordered = sorted(events, key=lambda e: (e.activity_datetime, e.event_id))
     header_upn = aggregate.user_principal_name if aggregate else ordered[-1].user_principal_name
-    header_emp = (
-        aggregate.employee_id if aggregate and aggregate.employee_id else "Unassigned"
-    )
+    header_emp = aggregate.employee_id if aggregate and aggregate.employee_id else "Unassigned"
 
     lines = [
         f"h3. JUICER Identity Change Stream ({len(ordered)} event{'s' if len(ordered) != 1 else ''})",

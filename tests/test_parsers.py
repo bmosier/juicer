@@ -51,7 +51,9 @@ class TestParsers(unittest.TestCase):
                     "operationName": "Add user",
                     "properties": {
                         "id": "evt-skip-domain",
-                        "targetResources": [{"id": "u-ext", "userPrincipalName": "guest@other.org"}],
+                        "targetResources": [
+                            {"id": "u-ext", "userPrincipalName": "guest@other.org"}
+                        ],
                     },
                 },
                 {
@@ -61,7 +63,11 @@ class TestParsers(unittest.TestCase):
                         "id": "evt-valid-update",
                         "activityDateTime": "2025-05-01T09:05:00Z",
                         "targetResources": [
-                            {"id": "u1", "userPrincipalName": "valid@contoso.com", "modifiedProperties": []}
+                            {
+                                "id": "u1",
+                                "userPrincipalName": "valid@contoso.com",
+                                "modifiedProperties": [],
+                            }
                         ],
                     },
                 },
@@ -72,7 +78,11 @@ class TestParsers(unittest.TestCase):
                         "id": "evt-valid-add",
                         "activityDateTime": "2025-05-01T09:01:00Z",
                         "targetResources": [
-                            {"id": "u1", "userPrincipalName": "valid@contoso.com", "modifiedProperties": []}
+                            {
+                                "id": "u1",
+                                "userPrincipalName": "valid@contoso.com",
+                                "modifiedProperties": [],
+                            }
                         ],
                     },
                 },
