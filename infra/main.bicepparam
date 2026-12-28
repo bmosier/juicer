@@ -1,0 +1,10 @@
+using 'main.bicep'
+
+param environment = 'dev'
+param workloadName = 'juicer'
+param upnDomainFilter = 'contoso.com'
+param jiraBaseUrl = 'https://your-org.atlassian.net'
+param jiraEmail = 'automation@contoso.com'
+param jiraServiceDeskProject = 'ITSD'
+param jiraAlertProject = 'IAMALERT'
+param jiraEmployeeIdField = 'customfield_10100'

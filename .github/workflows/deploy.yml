@@ -1,0 +1,59 @@
+name: Deploy to Azure
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target environment"
+        required: true
+        default: "dev"
+        type: choice
+        options:
+          - dev
+          - prod
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Azure Login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy Infrastructure (Bicep)
+        run: |
+          az deployment group create \
+            --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" \
+            --template-file infra/main.bicep \
+            --parameters environment="${{ inputs.environment }}" \
+                         upnDomainFilter="${{ vars.UPN_DOMAIN_FILTER }}" \
+                         jiraBaseUrl="${{ vars.JIRA_BASE_URL }}" \
+                         jiraEmail="${{ vars.JIRA_EMAIL }}"
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Package Function App
+        run: |
+          mkdir -p .deploy_pkg
+          cp -r functions/* .deploy_pkg/
+          cp -r src/juicer .deploy_pkg/juicer
+          pip install --target=".deploy_pkg/.python_packages/lib/site-packages" -r functions/requirements.txt
+
+      - name: Deploy Function App
+        uses: Azure/functions-action@v1
+        with:
+          app-name: ${{ vars.AZURE_FUNCTIONAPP_NAME }}
+          package: .deploy_pkg

@@ -1,0 +1,26 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "FUNCTIONS_WORKER_RUNTIME": "python",
+    "EVH_CONNECTION": "Endpoint=sb://localhost;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=SAS_KEY_VALUE;UseDevelopmentEmulator=true;",
+    "EVH_NAME_ENTRAID": "evh-juicer-entra",
+    "EVH_CONSUMER_GROUP_ENTRAID": "juicer-processor",
+    "EVH_NAME_JIRA": "evh-juicer-jira",
+    "EVH_CONSUMER_GROUP_JIRA": "juicer-processor",
+    "AZURE_TABLE_CONNECTION_STRING": "UseDevelopmentStorage=true",
+    "TABLE_SERVICE_ENDPOINT": "http://127.0.0.1:10002/devstoreaccount1",
+    "TABLE_NAME_ENTRA": "IAMEventAggregator",
+    "TABLE_NAME_JIRA": "JiraMirrorCache",
+    "UPN_DOMAIN_FILTER": "contoso.com",
+    "JIRA_BASE_URL": "https://your-org.atlassian.net",
+    "JIRA_EMAIL": "automation@contoso.com",
+    "JIRA_API_TOKEN": "REPLACE_WITH_KEY_VAULT_REFERENCE",
+    "JIRA_SERVICE_DESK_PROJECT": "ITSD",
+    "JIRA_ALERT_PROJECT": "IAMALERT",
+    "JIRA_EMPLOYEE_ID_FIELD": "customfield_10100",
+    "JIRA_WEBHOOK_HMAC_SECRET": "REPLACE_WITH_KEY_VAULT_REFERENCE",
+    "JUICER_CONSUME_SECONDS": "10",
+    "JUICER_PAUSE_SECONDS": "0"
+  }
+}

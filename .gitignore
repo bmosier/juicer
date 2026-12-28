@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Azure Functions & Local Emulators
+local.settings.json
+local*.settings.json
+__azurite_db_*.json
+__blobstorage__/
+__queuestorage__/
+AzuriteConfig
+bin/
+obj/
+
+# Secrets & Certificates (never commit)
+*.pem
+*.pfx
+*.key
+*.keys
+*.p12
+*.PublishSettings
+.env
+.env.*
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+__MACOSX/
+.vscode/
+.idea/

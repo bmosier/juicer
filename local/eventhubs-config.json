@@ -1,0 +1,29 @@
+{
+  "UserConfig": {
+    "NamespaceConfig": [
+      {
+        "Type": "EventHub",
+        "Name": "evhns-juicer-local",
+        "Entities": [
+          {
+            "Name": "evh-juicer-entra",
+            "PartitionCount": "2",
+            "ConsumerGroups": [
+              { "Name": "juicer-processor" }
+            ]
+          },
+          {
+            "Name": "evh-juicer-jira",
+            "PartitionCount": "2",
+            "ConsumerGroups": [
+              { "Name": "juicer-processor" }
+            ]
+          }
+        ]
+      }
+    ],
+    "LoggingConfig": {
+      "Type": "Console"
+    }
+  }
+}

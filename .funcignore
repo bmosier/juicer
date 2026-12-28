@@ -1,0 +1,15 @@
+.git*
+.vscode
+.venv
+venv
+tests
+docs
+infra
+local
+__pycache__
+__azurite_*
+__blobstorage__
+__queuestorage__
+local.settings.json
+*.md
+Makefile
