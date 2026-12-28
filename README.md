@@ -15,51 +15,52 @@ It solves a ubiquitous enterprise IAM failure mode: HRIS systems key employees b
 ## Architecture
 
 ```mermaid
-flowchart LR
-    subgraph Sources["Event Sources"]
-        Entra["Entra ID<br/>Diagnostic Settings<br/>(AuditLogs)"]
-        JiraWH["Jira Cloud<br/>Issue Webhooks"]
+flowchart TB
+    subgraph Sources["1. Event Sources"]
+        direction LR
+        Entra["Entra ID Diagnostic Settings (AuditLogs)"]
+        JiraWH["Jira Cloud Issue Webhooks"]
     end
 
-    subgraph Ingress["Authenticated Ingress & Streaming"]
-        WHFunc["HTTP Function<br/>/api/jira/webhook<br/>HMAC-SHA256 Gate"]
-        EvhEntra["Azure Event Hub<br/>evh-juicer-entra"]
-        EvhJira["Azure Event Hub<br/>evh-juicer-jira"]
+    subgraph Ingress["2. Authenticated Ingress & Streaming"]
+        direction LR
+        EvhEntra["Azure Event Hub: evh-juicer-entra"]
+        WHFunc["HTTP Function: /api/jira/webhook (HMAC-SHA256 Gate)"]
+        EvhJira["Azure Event Hub: evh-juicer-jira"]
+        WHFunc --> EvhJira
     end
 
-    subgraph Compute["Azure Functions v2 + Durable Functions"]
-        EntraTrig["entraid_eventhub_trigger<br/>Normalize & Filter"]
-        JiraTrig["jira_eventhub_trigger<br/>Cache & Correlate"]
-        Actor["Durable Actor<br/>jira_messenger<br/>(1 instance per ObjectId)"]
-        Activity["Activity Function<br/>deliver_events_activity"]
+    subgraph Compute["3. Azure Functions v2 + Durable Functions"]
+        direction LR
+        EntraTrig["entraid_eventhub_trigger (Normalize & Filter)"]
+        JiraTrig["jira_eventhub_trigger (Cache & Correlate)"]
+        Messenger["Durable Actor: jira_messenger (1 per ObjectId)"]
+        Activity["Activity: deliver_events_activity"]
+        EntraTrig -->|"Signal"| Messenger
+        JiraTrig -->|"Wake actors"| Messenger
+        Messenger -->|"task_any(event, timer)"| Activity
     end
 
-    subgraph State["Storage & Secrets (Managed Identity RBAC)"]
-        TableEntra["Azure Table Storage<br/>IAMEventAggregator<br/>PK=ObjectId"]
-        TableJira["Azure Table Storage<br/>JiraMirrorCache<br/>PK=IssueKey"]
-        KV["Azure Key Vault<br/>Jira API Token &<br/>Webhook HMAC Secret"]
-    end
-
-    subgraph Target["System of Record"]
-        JiraAPI["Jira Cloud REST API<br/>Batched Audit Comments &<br/>Untracked Change Alerts"]
+    subgraph StateAndTarget["4. State, Secrets & System of Record"]
+        direction LR
+        TableEntra["Table: IAMEventAggregator (PK=ObjectId)"]
+        TableJira["Table: JiraMirrorCache (PK=IssueKey)"]
+        KV["Azure Key Vault (Managed Identity RBAC)"]
+        JiraAPI["Jira Cloud REST API (Comments & Alerts)"]
     end
 
     Entra --> EvhEntra --> EntraTrig
-    JiraWH -->|"X-Hub-Signature"| WHFunc --> EvhJira --> JiraTrig
+    JiraWH -->|"X-Hub-Signature"| WHFunc
+    EvhJira --> JiraTrig
 
     EntraTrig --> TableEntra
-    EntraTrig -->|"Raise signal"| Actor
-    EntraTrig -.->|"Untracked creation /<br/>deactivation alert"| JiraAPI
-
+    EntraTrig -.->|"Untracked alert"| JiraAPI
     JiraTrig --> TableJira
-    JiraTrig -->|"Wake matching actors"| Actor
-
-    Actor -->|"Coalesce window<br/>task_any(event, timer)"| Activity
     Activity <--> TableEntra
     Activity <--> TableJira
     Activity -->|"Idempotent comments"| JiraAPI
-    KV -.->|"Key Vault References"| WHFunc
-    KV -.->|"Key Vault References"| Activity
+    KV -.->|"Key Vault Refs"| WHFunc
+    KV -.->|"Key Vault Refs"| Activity
 ```
 
 ### Out-of-Order & Late-Ticket Reconciliation Flow
@@ -70,15 +71,15 @@ sequenceDiagram
     participant Admin as Entra ID / Admin
     participant Router as JUICER Router
     participant Store as Table Storage (PK=ObjectId)
-    participant Actor as Durable Actor (jira_messenger)
+    participant Messenger as Durable Actor (jira_messenger)
     participant Jira as Jira Cloud
 
     Admin->>Router: Add user (No EmployeeId)
     Router->>Store: Upsert identity_aggregate + evt-1
     Router->>Jira: Create IAMALERT-101 (juicer-tracking-id: ObjectId)
-    Router->>Actor: Signal identity_change
-    Actor->>Jira: Post batched comment [evt-1] to IAMALERT-101
-    Actor->>Store: Mark evt-1 Delivered_IAMALERT_101
+    Router->>Messenger: Signal identity_change
+    Messenger->>Jira: Post batched comment [evt-1] to IAMALERT-101
+    Messenger->>Store: Mark evt-1 Delivered_IAMALERT_101
 
     Note over Admin,Jira: Hours later: Admin fixes EmployeeId & HR opens ITSD-402
 
@@ -86,10 +87,10 @@ sequenceDiagram
     Router->>Store: Merge identity_aggregate (EMP-20099) + evt-2
     Jira->>Router: Webhook jira:issue_created (ITSD-402, EMP-20099)
     Router->>Store: Upsert JiraMirrorCache (ITSD-402)
-    Router->>Actor: Wake actor for ObjectId
-    Actor->>Jira: Backfill [evt-1, evt-2] to ITSD-402
-    Actor->>Jira: Post delta [evt-2] to IAMALERT-101
-    Actor->>Store: Mark delivery timestamps (zero duplicates)
+    Router->>Messenger: Wake actor for ObjectId
+    Messenger->>Jira: Backfill [evt-1, evt-2] to ITSD-402
+    Messenger->>Jira: Post delta [evt-2] to IAMALERT-101
+    Messenger->>Store: Mark delivery timestamps (zero duplicates)
 ```
 
 ---
